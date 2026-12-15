@@ -1,0 +1,161 @@
+{
+  "name": "Telegram chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "e6afec69-14e6-42e6-9d97-07a07eb5bfe2",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -384,
+        -16
+      ],
+      "webhookId": "0205c864-a513-459f-8ab8-b324607fdec1",
+      "credentials": {
+        "telegramApi": {
+          "id": "whKtN3TJJ0RvBh0M",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a friendly, helpful assistant chatting with users on Telegram. Keep replies short and conversational."
+        }
+      },
+      "id": "f165a8f9-010b-4e4e-a0ec-71526dabce6b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "648be1b1-2efd-44aa-9b63-4733876fff57",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        176
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "V4rdUHC8LZYe9D3E",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "id": "1fc76120-e143-4c4d-8b51-e91dbe4e820f",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -32
+      ],
+      "webhookId": "98c47018-47bb-4f0b-9eba-e1e9a07bb063",
+      "credentials": {
+        "telegramApi": {
+          "id": "whKtN3TJJ0RvBh0M",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ String($('Telegram Trigger').first().json.message.chat.id) }}",
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        176
+      ],
+      "id": "b8934375-adac-4532-af61-205101faa0cd",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dab88826-0c5c-4a9f-84e6-378f3ef19999",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cb5b2ec566fa2b228247bdf3e0bf1682723a6db658d17be1534d7d2a16d60be"
+  },
+  "nodeGroups": [],
+  "id": "TnGHna5drw1ZSlNf",
+  "tags": []
+}
